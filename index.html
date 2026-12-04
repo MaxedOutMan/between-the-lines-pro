@@ -501,7 +501,7 @@ async function submitAI() {
     var response = await fetch(API_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 500, system: SYSTEM_PROMPT, messages: [{ role: 'user', content: userMessage }] })
+      body: JSON.stringify({ max_tokens: 500, system: SYSTEM_PROMPT, messages: [{ role: 'user', content: userMessage }] })
     });
     if (!response.ok) throw new Error('Request failed (' + response.status + ')');
     var data = await response.json();
@@ -523,6 +523,8 @@ async function submitAI() {
 
 function parseAIResponse(text, currentMode) {
   var meaning = '', levelText = '', levelClass = 'moderate', response = '';
+  // Strip markdown the model may add (bold markers, headings) so the labels match.
+  text = text.replace(/\*\*|__/g, '').replace(/^#+\s*/gm, '');
   if (currentMode === 'read-her') {
     var mm = text.match(/What she really means:\s*(.+?)(?=Danger Level:|$)/s);
     var lm = text.match(/Danger Level:\s*(\w+)/);
